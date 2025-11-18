@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>笔记自动整理</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: #f6f7f9; }
+    header { padding: 12px 16px; background: #111827; color: #fff; display: flex; align-items: center; gap: 12px; }
+    header h1 { font-size: 16px; margin: 0 12px 0 0; }
+    main { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding: 12px; }
+    section { background: #fff; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); padding: 12px; }
+    h2 { font-size: 16px; margin: 0 0 8px; }
+    label { font-size: 12px; color: #374151; display: block; margin: 8px 0 4px; }
+    input, select, textarea, button { font: inherit; }
+    textarea { width: 100%; min-height: 140px; resize: vertical; }
+    input[type="file"] { width: 100%; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; }
+    .btn.secondary { background: #6b7280; }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .grid { display: grid; gap: 8px; }
+    .error { color: #b91c1c; font-size: 12px; min-height: 18px; }
+    .ok { color: #065f46; font-size: 12px; min-height: 18px; }
+    .card { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; }
+    .card h3 { margin: 0 0 6px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+    .pill { display: inline-block; padding: 2px 6px; border-radius: 999px; font-size: 11px; background: #f3f4f6; color: #111827; }
+    .pill.red { background: #fee2e2; color: #991b1b; }
+    .item { margin: 6px 0; }
+    .key { color: #dc2626; }
+    .cols { column-count: 1; column-gap: 16px; }
+    .fold { cursor: pointer; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>笔记自动整理（MVP）</h1>
+    <label>学科</label>
+    <select id="subject">
+      <option value="数学">数学</option>
+      <option value="物理">物理</option>
+      <option value="化学">化学</option>
+      <option value="英语">英语</option>
+      <option value="计算机">计算机</option>
+    </select>
+    <label>confidence</label>
+    <input id="confidence" type="range" min="0" max="1" step="0.05" value="0.5" />
+    <span id="confidenceValue">0.5</span>
+    <button class="btn" id="loadTaxonomy">获取默认分类</button>
+    <button class="btn secondary" id="saveTaxonomy">保存分类</button>
+  </header>
+  <main>
+    <section>
+      <h2>导入文本</h2>
+      <label>粘贴文本</label>
+      <textarea id="noteText" placeholder="在这里粘贴你的课程笔记..."></textarea>
+      <label>或上传 .txt 文件</label>
+      <input id="noteFile" type="file" accept=".txt" />
+      <div class="row">
+        <button class="btn" id="importBtn">导入</button>
+        <span id="noteId"></span>
+      </div>
+      <div id="importMsg" class="error"></div>
+      <h2>分类配置</h2>
+      <label>taxonomy JSON</label>
+      <textarea id="taxonomyText" placeholder="{""subject"":null,""categories"":[]} "></textarea>
+      <div id="taxonomyMsg" class="error"></div>
+    </section>
+    <section>
+      <h2>自动整理</h2>
+      <div class="grid">
+        <div class="row">
+          <label>使用 note_id</label>
+          <input id="useNoteId" type="text" placeholder="从左侧导入后会显示" />
+        </div>
+        <div class="row">
+          <label>或直接使用上方文本</label>
+        </div>
+        <button class="btn" id="organizeBtn">自动整理</button>
+        <div id="organizeMsg" class="error"></div>
+      </div>
+      <h2>结果</h2>
+      <div id="resultArea" class="grid"></div>
+    </section>
+    <section>
+      <h2>导出</h2>
+      <div class="grid">
+        <label>文档标题</label>
+        <input id="docTitle" type="text" placeholder="课程复习文档" />
+        <div class="row">
+          <button class="btn" id="exportResult">基于当前结果导出</button>
+          <button class="btn secondary" id="exportNoteId">基于 note_id 导出</button>
+        </div>
+        <div id="exportMsg" class="error"></div>
+        <div id="okMsg" class="ok"></div>
+      </div>
+    </section>
+  </main>
+  <script src="/web/app.js"></script>
+</body>
+</html>
